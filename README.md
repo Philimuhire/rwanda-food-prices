@@ -13,10 +13,12 @@ R/
   series        monthly national and market series, short gap filling
   explore       STL decomposition, seasonal effects and charts
   models        seasonal naive, ETS and ARIMA, backtest over yearly windows
+  forecast      12-month forecast with the best model per food
 tests/          testthat tests
 install.R       installs the required packages
 run_tests.R     runs all tests
 run_all.R       runs the analysis, writes data/clean/, figures/ and results/
+report.Rmd      report rendered by run_all.R to results/report.html
 ```
 
 ## How to run

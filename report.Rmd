@@ -1,0 +1,115 @@
+---
+title: "Forecasting Staple Food Prices in Rwanda"
+output:
+  html_document:
+    toc: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(dplyr)
+library(readr)
+library(knitr)
+library(tsibble)
+
+series <- read_csv("data/clean/national_series.csv") |> mutate(month = yearmonth(month))
+strength <- read_csv("results/seasonal_strength.csv")
+extremes <- read_csv("results/seasonal_extremes.csv")
+scores <- read_csv("results/backtest_scores.csv") |> mutate(test_end = yearmonth(test_end))
+summary <- read_csv("results/backtest_summary.csv")
+future <- read_csv("results/forecast_next_12_months.csv") |> mutate(month = yearmonth(month))
+test_years <- sort(unique(lubridate::year(scores$test_end)))
+```
+
+## Data
+
+Monthly retail prices in RWF per kg from the WFP food price dataset for Rwanda.
+Each series is the median price across the markets reporting that month, from
+November 2016, when WFP's current market network starts. Gaps of one or two
+months are filled by linear interpolation (`r sum(series$filled)` values).
+
+```{r}
+series |>
+  group_by(food) |>
+  summarise(
+    first = min(month),
+    last = max(month),
+    months = n(),
+    filled = sum(filled),
+    median_markets = median(markets, na.rm = TRUE)
+  ) |>
+  kable()
+```
+
+![](figures/prices.png)
+
+## Seasonality
+
+STL decomposition of log price with a fixed seasonal pattern. Effects are the
+percentage above or below trend in each calendar month.
+
+```{r}
+strength |>
+  left_join(extremes, by = "food") |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  kable()
+```
+
+![](figures/seasonal_effects.png)
+
+![](figures/seasons.png)
+
+![](figures/decomposition.png)
+
+## Model comparison
+
+Seasonal naive, ETS and ARIMA, all fitted to log price. Each model is trained on
+the data before a 12-month test window and scored on that window. There are
+`r length(test_years)` windows, each ending at the last month of data in
+`r paste(test_years, collapse = ", ")`.
+
+Latest window:
+
+```{r}
+scores |>
+  group_by(food) |>
+  filter(test_end == max(test_end)) |>
+  ungroup() |>
+  select(food, model, RMSE, MAE, MAPE) |>
+  arrange(food, MAPE) |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  kable()
+```
+
+![](figures/test_forecasts.png)
+
+MAPE (%) in each window:
+
+```{r}
+scores |>
+  select(food, test_end, model, MAPE) |>
+  mutate(MAPE = round(MAPE, 1)) |>
+  tidyr::pivot_wider(names_from = model, values_from = MAPE) |>
+  arrange(food, test_end) |>
+  kable()
+```
+
+Average over the four windows:
+
+```{r}
+summary |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  kable()
+```
+
+## Forecast
+
+The model with the lowest average MAPE for each food, refitted on all data.
+
+![](figures/future_forecast.png)
+
+```{r}
+future |>
+  mutate(across(where(is.numeric), round)) |>
+  kable()
+```
