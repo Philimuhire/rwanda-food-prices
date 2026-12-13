@@ -8,10 +8,14 @@ Data: WFP food prices for Rwanda, from the Humanitarian Data Exchange.
 
 ```
 data/raw/       WFP price data as downloaded
-R/              analysis code
+R/
+  load_clean    reading the WFP file, keeping retail KG staple prices
+  series        monthly national and market series, short gap filling
+  explore       STL decomposition, seasonal effects and charts
 tests/          testthat tests
 install.R       installs the required packages
 run_tests.R     runs all tests
+run_all.R       runs the analysis, writes data/clean/ and figures/
 ```
 
 ## How to run
@@ -21,4 +25,5 @@ Requires R 4.x.
 ```bash
 Rscript install.R
 Rscript run_tests.R
+Rscript run_all.R
 ```

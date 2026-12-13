@@ -1,4 +1,4 @@
-packages <- c("tidyverse", "tsibble", "fable", "feasts", "fabletools", "urca", "testthat")
+packages <- c("tidyverse", "tsibble", "fable", "feasts", "fabletools", "urca", "ggtime", "testthat")
 
 user_lib <- Sys.getenv("R_LIBS_USER")
 dir.create(user_lib, recursive = TRUE, showWarnings = FALSE)
