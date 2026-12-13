@@ -12,10 +12,11 @@ R/
   load_clean    reading the WFP file, keeping retail KG staple prices
   series        monthly national and market series, short gap filling
   explore       STL decomposition, seasonal effects and charts
+  models        seasonal naive, ETS and ARIMA, backtest over yearly windows
 tests/          testthat tests
 install.R       installs the required packages
 run_tests.R     runs all tests
-run_all.R       runs the analysis, writes data/clean/ and figures/
+run_all.R       runs the analysis, writes data/clean/, figures/ and results/
 ```
 
 ## How to run
